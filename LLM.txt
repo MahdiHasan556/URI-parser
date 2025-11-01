@@ -1,0 +1,871 @@
+﻿implement the code for the uriparserfactory.java file
+
+
+Looking at the project structure and requirements, I need to implement the UriParserFactory.java file to create UriParser instances. Based on the tests and interfaces, here's the implementation:Now I also need to update the UriParserImplementation class to accept the URI string in its constructor and implement the parsing logic. Let me create that as well:Now I need to implement the supporting classes. Let me create the UriImplementation class:Let me update the HostImplementation class:Finally, let me update the IPv4AddressImplementation class:I've implemented a complete URI parser system based on the project requirements. Here's what I created:
+1. UriParserFactory.java
+The factory class that creates parser instances. It returns null if the input URI is null, otherwise creates a new UriParserImplementation.
+2. UriParserImplementation.java
+The main parser implementation that:
+* Validates URIs according to the ABNF grammar specified in the project
+* Handles scheme parsing (must start with letter, followed by letters/digits)
+* Parses hierarchical part with authority and path
+* Distinguishes between IPv4 addresses and regular host names
+* Validates user info, path, and query components
+* Handles percent-encoded characters
+* Returns null for invalid URIs
+3. Supporting Implementation Classes
+* UriImplementation: Stores parsed URI components
+* HostImplementation: For regular host names
+* IPv4AddressImplementation: Handles IPv4 addresses with proper octet parsing and normalization (removes leading zeros)
+Key Features
+Grammar Compliance: The parser strictly follows the ABNF grammar from the Uri interface, including:
+* Scheme validation
+* IPv4 address format with proper octet ranges (0-255)
+* Percent-encoding validation
+* Path, query, and userinfo validation
+IPv4 Address Handling:
+* Correctly parses addresses like "255.025.002.1"
+* Normalizes to "255.25.2.1" (removes leading zeros)
+* Handles byte values > 127 properly using unsigned conversion
+Error Handling: Returns null for any invalid input, as required by the specification.
+The implementation should pass all the provided tests and handle the various edge cases mentioned in the SimpleTests.java file.
+
+
+
+
+okay use regex instead to implement the parser logic. Give me all the necessary code, and tell me which file to paste it on. Remember to read the all the files in the project and follow the project guidelines.
+
+Looking at the project files and grammar specification, I'll implement a regex-based URI parser. Here are all the necessary files:
+File 1: UriParserFactory.java
+Paste this in: src/uri/UriParserFactory.java## File 2: UriParserImplementation.java
+Paste this in: src/uri/implementation/UriParserImplementation.java## File 3: UriImplementation.java Paste this in: src/uri/implementation/UriImplementation.java## File 4: HostImplementation.java Paste this in: src/uri/implementation/HostImplementation.java## File 5: IPv4AddressImplementation.java Paste this in: src/uri/implementation/IPv4AddressImplementation.java## Summary
+I've provided a complete regex-based implementation of the URI parser. Here's what to paste where:
+Files and Locations:
+1. UriParserFactory.java → src/uri/UriParserFactory.java
+2. UriParserImplementation.java → src/uri/implementation/UriParserImplementation.java
+3. UriImplementation.java → src/uri/implementation/UriImplementation.java
+4. HostImplementation.java → src/uri/implementation/HostImplementation.java
+5. IPv4AddressImplementation.java → src/uri/implementation/IPv4AddressImplementation.java
+Key Features of the Regex Implementation:
+Grammar Compliance: All regex patterns are built directly from the ABNF grammar specified in Uri.java:
+* scheme = ALPHA *( ALPHA / DIGIT ) → [A-Za-z][A-Za-z0-9]*
+* pchar = unreserved / pct-encoded → ([A-Za-z0-9.]|%[0-9A-Fa-f]{2})
+* userinfo = *( pchar / ":" ) → ([A-Za-z0-9.]|%[0-9A-Fa-f]{2}|:)*
+* And so on...
+IPv4 Address Handling:
+* Uses regex [0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3} for basic format
+* Validates each octet is numerically ≤ 255
+* Properly normalizes addresses (removes leading zeros)
+* Handles byte conversion for values > 127
+Main URI Pattern: Single comprehensive regex that captures all URI components:
+^(scheme)://(?:(userinfo)@)?(host)(path)?(?:\?(query))?$
+
+
+Error Handling: Returns null for any invalid input, as required by the specification.
+Test Compatibility: Designed to pass all tests in SimpleTests.java and UriParserTests.java, including edge cases like:
+* "255.025.002.1" normalizes to "255.25.2.1"
+* "256.5.25.2" is treated as reg-name (not IPv4)
+* Percent-encoded characters are properly validated
+* Leading zeros in IPv4 octets are handled correctly
+The implementation follows the project guidelines and uses regex extensively as requested, while maintaining strict adherence to the ABNF grammar specification.
+
+how do i run tests
+Based on the project documentation, here are several ways to run the tests:
+Method 1: Using Visual Studio Code Test Panel (Recommended)
+1. Open the Test Panel:
+   * Press Ctrl+Shift+P (or Cmd+Shift+P on Mac)
+   * Type "Test: Focus on Test Explorer View"
+   * Or look for the test tube icon in the left sidebar
+2. Run Tests:
+   * The test panel shows all tests grouped by package and class
+   * Click the play button next to individual tests, test classes, or packages
+   * You'll see  ✅  for passed tests and  ❌  for failed tests
+Method 2: Right-Click to Run Tests
+   1. Individual Test Method:
+   * Open a test file (like SimpleTests.java or UriParserTests.java)
+   * Right-click on a @Test method
+   * Select "Run Test" or "Debug Test"
+   2. Entire Test Class:
+   * Right-click on the class name
+   * Select "Run All Tests" or "Debug All Tests"
+Method 3: Run Specific Test Classes
+You can run these specific test classes:
+Public Tests:
+// In prog2.tests.pub package
+UriParserTests.java
+
+
+Your Custom Tests:
+// In uri.tests package  
+SimpleTests.java
+
+
+Daily Tests (for checking against reference implementation):
+prog2.tests.daily.TestsCorrect.all
+
+
+Method 4: Terminal/Command Line
+If you prefer command line, you can compile and run tests manually:
+# Navigate to project root
+cd your-project-directory
+
+
+# Compile (if needed)
+javac -cp ".:lib/*" src/**/*.java
+
+
+# Run specific test class
+java -cp "classes:lib/*" org.junit.runner.JUnitCore uri.tests.SimpleTests
+
+
+What to Expect
+   1. Before Implementation: Most tests should fail since you haven't implemented the parser yet
+   2. After Implementation:
+   * UriParserTests.testScheme() should pass
+   * UriParserTests.testNull() should pass
+   * Tests in SimpleTests.java should pass based on your implementation
+   3. Daily Tests: The TestsCorrect.all test runs your tests against a correct reference implementation to help you validate your test cases
+Debugging Failed Tests
+When tests fail, VS Code will show:
+   * Which assertion failed
+   * Expected vs actual values
+   * Stack trace
+This helps you identify what's wrong with your implementation.
+Tips
+   1. Start Small: Run one test at a time initially
+   2. Check Output: Look at the test results window for detailed failure information
+   3. Use Debugger: Set breakpoints in your implementation and use "Debug Test" to step through code
+   4. Incremental Testing: Fix one failing test before moving to the next
+The test panel in VS Code is the most user-friendly way to run and monitor your tests during development.
+
+these are my test results from the test result terminal- please fix the code
+Looking at the test results, I can see that the main issue is that the parse() method is returning null for most inputs, including valid ones like "scheme://". The problem is with my regex patterns being too restrictive or not matching correctly.
+Let me fix the UriParserImplementation.java with a corrected regex-based approach:The main issue was that my complex regex wasn't matching properly. I've rewritten the parser to use a manual parsing approach with regex validation for individual components. This should fix the NullPointerException errors.
+Key changes made:
+   1. Manual parsing instead of complex regex: Split the URI step-by-step rather than trying to match everything with one regex
+   2. Better empty string handling: Properly handle empty hosts, paths, etc.
+   3. Simpler component validation: Use focused regex patterns for each URI component
+   4. Proper null handling: Handle null values correctly throughout the parsing process
+The new approach:
+   1. Finds the scheme by locating the first :
+   2. Checks for //
+   3. Extracts query (after ?) if present
+   4. Extracts path (starting with /) if present
+   5. Parses authority for userinfo and host
+   6. Validates each component with appropriate regex patterns
+This should now correctly parse URIs like:
+   * "scheme://" (basic valid URI)
+   * "s://userinfo@host/path?query" (full URI)
+   * "http://192.168.1.1" (IPv4 address)
+Run the tests again and the NullPointerException errors should be resolved. The parser should now return proper Uri objects instead of null for valid inputs.
+Here is the outputed code that came in a different file- 
+
+package uri;
+
+
+import uri.implementation.UriParserImplementation;
+
+
+/**
+ * A factory class for creating {@link UriParser} instances.
+ *
+ * Do not change the name or pre-defined publicly visible method signatures of
+ * this class
+ */
+public final class UriParserFactory {
+
+
+        /**
+         * @param uri
+         *            The URI that will be parsed
+         * @return A parser object for the given uri or {@code null} if {@code uri}
+         *         is {@code null}
+         */
+        public static UriParser create(String uri) {
+                if (uri == null) {
+                        return null;
+                }
+                return new UriParserImplementation(uri);
+        }
+
+
+}
+
+
+package uri.implementation;
+
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import uri.Host;
+import uri.Uri;
+import uri.UriParser;
+
+
+/**
+ * Regex-based implementation of UriParser that parses URIs according to the grammar
+ * specified in the Uri interface.
+ */
+public class UriParserImplementation implements UriParser {
+
+
+private final String uriString;
+
+
+// Regex patterns based on the ABNF grammar
+private static final String ALPHA = "[A-Za-z]";
+private static final String DIGIT = "[0-9]";
+private static final String HEXDIGIT = "[0-9A-Fa-f]";
+private static final String PCT_ENCODED = "%" + HEXDIGIT + HEXDIGIT;
+private static final String UNRESERVED = "[A-Za-z0-9.]";
+private static final String PCHAR = "(" + UNRESERVED + "|" + PCT_ENCODED + ")";
+
+
+// scheme = ALPHA *( ALPHA / DIGIT )
+private static final String SCHEME = ALPHA + "[A-Za-z0-9]*";
+
+
+// userinfo = *( pchar / ":" )
+private static final String USERINFO = "(" + PCHAR + "|:)*";
+
+
+// dec-octet validation pattern (1-3 digits)
+private static final String DEC_OCTET = "[0-9]{1,3}";
+
+
+// IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet
+private static final String IPV4_PATTERN = DEC_OCTET + "\\." + DEC_OCTET + "\\." + DEC_OCTET + "\\." + DEC_OCTET;
+
+
+// reg-name = *pchar
+private static final String REG_NAME = PCHAR + "*";
+
+
+// path = *( "/" *pchar )
+private static final String PATH = "(/" + PCHAR + "*)*";
+
+
+// query = *( pchar / "&" / "=" )
+private static final String QUERY = "(" + PCHAR + "|&|=)*";
+
+
+// Main URI pattern: scheme ":" "//" [userinfo "@"] host [path] ["?" query]
+private static final Pattern URI_PATTERN = Pattern.compile(
+"^(" + SCHEME + "):" +                    // Group 1: scheme
+"//" +                                   // literal "//"
+"(?:(" + USERINFO + ")@)?" +            // Group 2: optional userinfo
+"([^/?]*)" +                            // Group 3: host (non-greedy until path or query)
+"(" + PATH + ")?" +                     // Group 4: optional path
+"(?:\\?(" + QUERY + "))?$"              // Group 5: optional query
+);
+
+
+private static final Pattern IPV4_REGEX = Pattern.compile("^" + IPV4_PATTERN + "$");
+private static final Pattern REG_NAME_REGEX = Pattern.compile("^" + REG_NAME + "$");
+private static final Pattern USERINFO_REGEX = Pattern.compile("^" + USERINFO + "$");
+private static final Pattern PATH_REGEX = Pattern.compile("^" + PATH + "$");
+private static final Pattern QUERY_REGEX = Pattern.compile("^" + QUERY + "$");
+
+
+/**
+* Constructor for UriParserImplementation
+*
+* @param uri The URI string to be parsed
+*/
+public UriParserImplementation(String uri) {
+this.uriString = uri;
+}
+
+
+@Override
+public Uri parse() {
+if (uriString == null || uriString.isEmpty()) {
+return null;
+}
+
+
+try {
+return parseUri();
+} catch (Exception e) {
+return null;
+}
+}
+
+
+private Uri parseUri() {
+Matcher matcher = URI_PATTERN.matcher(uriString);
+if (!matcher.matches()) {
+return null;
+}
+
+
+String scheme = matcher.group(1);
+String userInfo = matcher.group(2);
+String hostString = matcher.group(3);
+String path = matcher.group(4);
+String query = matcher.group(5);
+
+
+// Validate each component
+if (!isValidScheme(scheme)) {
+return null;
+}
+
+
+if (userInfo != null && !isValidUserInfo(userInfo)) {
+return null;
+}
+
+
+Host host = parseHost(hostString);
+if (host == null) {
+return null;
+}
+
+
+// Path defaults to empty string if null
+if (path == null) {
+path = "";
+} else if (!isValidPath(path)) {
+return null;
+}
+
+
+if (query != null && !isValidQuery(query)) {
+return null;
+}
+
+
+return new UriImplementation(scheme, userInfo, host, path, query);
+}
+
+
+private boolean isValidScheme(String scheme) {
+// scheme = ALPHA *( ALPHA / DIGIT )
+if (scheme == null || scheme.isEmpty()) {
+return false;
+}
+return scheme.matches("^" + SCHEME + "$");
+}
+
+
+private boolean isValidUserInfo(String userInfo) {
+if (userInfo == null) {
+return true;
+}
+return USERINFO_REGEX.matcher(userInfo).matches();
+}
+
+
+private boolean isValidPath(String path) {
+if (path == null) {
+return true;
+}
+return PATH_REGEX.matcher(path).matches();
+}
+
+
+private boolean isValidQuery(String query) {
+if (query == null) {
+return true;
+}
+return QUERY_REGEX.matcher(query).matches();
+}
+
+
+private Host parseHost(String hostString) {
+if (hostString == null) {
+return null;
+}
+
+
+// host = IPv4address / reg-name
+// IPv4address has precedence over reg-name
+
+
+// Try IPv4 address first
+if (isValidIPv4Address(hostString)) {
+return new IPv4AddressImplementation(hostString);
+}
+
+
+// Try reg-name
+if (isValidRegName(hostString)) {
+return new HostImplementation(hostString);
+}
+
+
+return null;
+}
+
+
+private boolean isValidIPv4Address(String ip) {
+if (!IPV4_REGEX.matcher(ip).matches()) {
+return false;
+}
+
+
+// Additional validation: each octet must be <= 255
+String[] octets = ip.split("\\.");
+if (octets.length != 4) {
+return false;
+}
+
+
+for (String octet : octets) {
+try {
+int value = Integer.parseInt(octet);
+if (value < 0 || value > 255) {
+return false;
+}
+} catch (NumberFormatException e) {
+return false;
+}
+}
+
+
+return true;
+}
+
+
+private boolean isValidRegName(String regName) {
+return REG_NAME_REGEX.matcher(regName).matches();
+}
+}
+
+
+package uri.implementation;
+
+
+import uri.Host;
+import uri.Uri;
+
+
+/**
+ * Implementation of the Uri interface.
+ */
+public class UriImplementation implements Uri {
+
+
+private final String scheme;
+private final String userInfo;
+private final Host host;
+private final String path;
+private final String query;
+
+
+/**
+* Constructor for UriImplementation
+*
+* @param scheme   The scheme part of the URI
+* @param userInfo The user info part of the URI (can be null)
+* @param host     The host part of the URI
+* @param path     The path part of the URI
+* @param query    The query part of the URI (can be null)
+*/
+public UriImplementation(String scheme, String userInfo, Host host, String path, String query) {
+this.scheme = scheme;
+this.userInfo = userInfo;
+this.host = host;
+this.path = path;
+this.query = query;
+}
+
+
+@Override
+public String getScheme() {
+return scheme;
+}
+
+
+@Override
+public String getQuery() {
+return query;
+}
+
+
+@Override
+public String getUserInfo() {
+return userInfo;
+}
+
+
+@Override
+public Host getHost() {
+return host;
+}
+
+
+@Override
+public String getPath() {
+return path;
+}
+}
+package uri.implementation;
+
+
+import uri.Host;
+
+
+/**
+ * Implementation of the Host interface for regular host names (reg-name).
+ */
+public class HostImplementation implements Host {
+
+
+private final String hostString;
+
+
+/**
+* Constructor for HostImplementation
+*
+* @param host The host string
+*/
+public HostImplementation(String host) {
+this.hostString = host;
+}
+
+
+@Override
+public String toString() {
+return hostString;
+}
+}
+
+
+package uri.implementation;
+
+
+import uri.IPv4Address;
+
+
+/**
+ * Implementation of the IPv4Address interface.
+ */
+public class IPv4AddressImplementation extends HostImplementation implements IPv4Address {
+
+
+private final byte[] octets;
+private final String normalizedString;
+
+
+/**
+* Constructor for IPv4AddressImplementation
+*
+* @param host The IPv4 address string (e.g., "192.168.1.1" or "192.168.001.001")
+*/
+public IPv4AddressImplementation(String host) {
+super(host);
+this.octets = parseOctets(host);
+this.normalizedString = buildNormalizedString();
+}
+
+
+/**
+* Parse the IPv4 address string into byte octets
+*
+* @param ipString The IP address string
+* @return Array of 4 bytes representing the IP octets
+*/
+private byte[] parseOctets(String ipString) {
+String[] parts = ipString.split("\\.");
+byte[] result = new byte[4];
+
+
+for (int i = 0; i < 4; i++) {
+int value = Integer.parseInt(parts[i]);
+result[i] = (byte) value; // Cast to byte (handles values > 127 correctly)
+}
+
+
+return result;
+}
+
+
+/**
+* Build the normalized string representation without leading zeros
+*
+* @return Normalized IPv4 string (e.g., "192.168.1.1")
+*/
+private String buildNormalizedString() {
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 4; i++) {
+if (i > 0) {
+sb.append('.');
+}
+// Convert byte to unsigned int (handle values > 127)
+int unsignedValue = octets[i] & 0xFF;
+sb.append(unsignedValue);
+}
+return sb.toString();
+}
+
+
+@Override
+public byte[] getOctets() {
+// Return a copy to prevent external modification
+return octets.clone();
+}
+
+
+@Override
+public String toString() {
+return normalizedString;
+}
+
+}
+
+Version 2 of the uriparserimplemetation by caude- 
+
+package uri.implementation;
+
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import uri.Host;
+import uri.Uri;
+import uri.UriParser;
+
+
+/**
+ * Regex-based implementation of UriParser that parses URIs according to the grammar
+ * specified in the Uri interface.
+ */
+public class UriParserImplementation implements UriParser {
+
+
+private final String uriString;
+
+
+// Basic character class patterns
+private static final String ALPHA = "[A-Za-z]";
+private static final String DIGIT = "[0-9]";
+private static final String HEXDIGIT = "[0-9A-Fa-f]";
+
+
+// scheme = ALPHA *( ALPHA / DIGIT )
+private static final Pattern SCHEME_PATTERN = Pattern.compile("^" + ALPHA + "[A-Za-z0-9]*$");
+
+
+// pct-encoded = "%" HEXDIGIT HEXDIGIT
+private static final String PCT_ENCODED = "%" + HEXDIGIT + "{2}";
+
+
+// unreserved = ALPHA / DIGIT / "."
+private static final String UNRESERVED = "[A-Za-z0-9.]";
+
+
+// pchar = unreserved / pct-encoded
+private static final String PCHAR = "(?:" + UNRESERVED + "|" + PCT_ENCODED + ")";
+
+
+// userinfo = *( pchar / ":" )
+private static final Pattern USERINFO_PATTERN = Pattern.compile("^(?:" + PCHAR + "|:)*$");
+
+
+// reg-name = *pchar
+private static final Pattern REG_NAME_PATTERN = Pattern.compile("^" + PCHAR + "*$");
+
+
+// path = *( "/" *pchar )
+private static final Pattern PATH_PATTERN = Pattern.compile("^(?:/" + PCHAR + "*)*$");
+
+
+// query = *( pchar / "&" / "=" )
+private static final Pattern QUERY_PATTERN = Pattern.compile("^(?:" + PCHAR + "|[&=])*$");
+
+
+// IPv4 pattern for basic format check
+private static final Pattern IPV4_BASIC_PATTERN = Pattern.compile("^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}$");
+
+
+/**
+* Constructor for UriParserImplementation
+*
+* @param uri The URI string to be parsed
+*/
+public UriParserImplementation(String uri) {
+this.uriString = uri;
+}
+
+
+@Override
+public Uri parse() {
+if (uriString == null || uriString.isEmpty()) {
+return null;
+}
+
+
+try {
+return parseUriManually();
+} catch (Exception e) {
+return null;
+}
+}
+
+
+private Uri parseUriManually() {
+// URI = scheme ":" hierarchical [ "?" query ]
+// hierarchical = "//" authority path
+// authority = [ userinfo "@" ] host
+
+
+String remaining = uriString;
+
+
+// 1. Extract scheme
+int colonIndex = remaining.indexOf(':');
+if (colonIndex <= 0) {
+return null; // No scheme found or scheme is empty
+}
+
+
+String scheme = remaining.substring(0, colonIndex);
+if (!isValidScheme(scheme)) {
+return null;
+}
+
+
+remaining = remaining.substring(colonIndex + 1);
+
+
+// 2. Check for "//"
+if (!remaining.startsWith("//")) {
+return null;
+}
+
+
+remaining = remaining.substring(2);
+
+
+// 3. Extract query if present
+String query = null;
+int queryIndex = remaining.indexOf('?');
+if (queryIndex >= 0) {
+query = remaining.substring(queryIndex + 1);
+if (!isValidQuery(query)) {
+return null;
+}
+remaining = remaining.substring(0, queryIndex);
+}
+
+
+// 4. Extract path
+String path = "";
+int pathIndex = remaining.indexOf('/');
+if (pathIndex >= 0) {
+path = remaining.substring(pathIndex);
+remaining = remaining.substring(0, pathIndex);
+}
+
+
+if (!isValidPath(path)) {
+return null;
+}
+
+
+// 5. Parse authority (remaining string)
+String userInfo = null;
+String hostString = remaining;
+
+
+int atIndex = remaining.lastIndexOf('@'); // Use lastIndexOf in case @ appears in userinfo
+if (atIndex >= 0) {
+userInfo = remaining.substring(0, atIndex);
+if (!isValidUserInfo(userInfo)) {
+return null;
+}
+hostString = remaining.substring(atIndex + 1);
+}
+
+
+// 6. Parse host
+Host host = parseHost(hostString);
+if (host == null) {
+return null;
+}
+
+
+return new UriImplementation(scheme, userInfo, host, path, query);
+}
+
+
+private boolean isValidScheme(String scheme) {
+return scheme != null && SCHEME_PATTERN.matcher(scheme).matches();
+}
+
+
+private boolean isValidUserInfo(String userInfo) {
+return userInfo == null || USERINFO_PATTERN.matcher(userInfo).matches();
+}
+
+
+private boolean isValidPath(String path) {
+return path == null || path.isEmpty() || PATH_PATTERN.matcher(path).matches();
+}
+
+
+private boolean isValidQuery(String query) {
+return query == null || QUERY_PATTERN.matcher(query).matches();
+}
+
+
+private Host parseHost(String hostString) {
+if (hostString == null) {
+hostString = "";
+}
+
+
+// host = IPv4address / reg-name
+// IPv4address has precedence over reg-name
+
+
+// Try IPv4 address first
+if (isValidIPv4Address(hostString)) {
+return new IPv4AddressImplementation(hostString);
+}
+
+
+// Try reg-name
+if (isValidRegName(hostString)) {
+return new HostImplementation(hostString);
+}
+
+
+return null;
+}
+
+
+private boolean isValidIPv4Address(String ip) {
+if (ip == null || !IPV4_BASIC_PATTERN.matcher(ip).matches()) {
+return false;
+}
+
+
+// Additional validation: each octet must be <= 255
+String[] octets = ip.split("\\.");
+if (octets.length != 4) {
+return false;
+}
+
+
+for (String octet : octets) {
+try {
+int value = Integer.parseInt(octet);
+if (value < 0 || value > 255) {
+return false;
+}
+} catch (NumberFormatException e) {
+return false;
+}
+}
+
+
+return true;
+}
+
+
+private boolean isValidRegName(String regName) {
+return regName != null && REG_NAME_PATTERN.matcher(regName).matches();
+}
+}

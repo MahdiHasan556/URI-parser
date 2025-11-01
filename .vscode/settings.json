@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "java.configuration.runtimes": [
+    {
+      "path": "/Library/Java/JavaVirtualMachines/jdk-22.jdk/Contents/Home",
+      "name": "JavaSE-22",
+      "default": true
+    }
+  ],
+  "vim.textwidth": 120,
+  "java.format.settings.url": "eclipse-formatter.xml"
+}
